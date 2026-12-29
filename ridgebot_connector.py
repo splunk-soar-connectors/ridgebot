@@ -51,13 +51,20 @@ class RidgebotConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
         status_code = response.status_code
 
-        message = "Status Code: {}. Data from server:\n{}\n".format(status_code, "response with unexpected format")
+        message = "Status Code: {}. Data from server:\n{}\n".format(
+            status_code, "response with unexpected format"
+        )
 
         message = message.replace("{", "{{").replace("}", "}}")
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -73,14 +80,21 @@ class RidgebotConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -118,7 +132,16 @@ class RidgebotConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, method="get", data=None, headers=None, params=None, stream=None):
+    def _make_rest_call(
+        self,
+        endpoint,
+        action_result,
+        method="get",
+        data=None,
+        headers=None,
+        params=None,
+        stream=None,
+    ):
         # **kwargs can be any additional parameters that requests.request accepts
 
         config = self.get_config()
@@ -130,14 +153,23 @@ class RidgebotConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         url = self._base_url + endpoint
 
         try:
-            r = request_func(url, params=params, headers=headers, json=data, verify=self._verify, stream=stream)
+            r = request_func(
+                url, params=params, headers=headers, json=data, verify=self._verify, stream=stream
+            )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
         print(r.status_code)
 
         return self._process_response(r, action_result)
@@ -153,7 +185,9 @@ class RidgebotConnector(BaseConnector):
 
         self.save_progress("Connecting to endpoint")
         # make rest call
-        ret_val, response = self._make_rest_call("/test/connect", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/test/connect", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -179,7 +213,9 @@ class RidgebotConnector(BaseConnector):
         data = {"name": name, "targets": [targets], "template_id": int(template_id)}
 
         # make rest call
-        ret_val, response = self._make_rest_call("/tasks", action_result, params=None, headers=None, data=data, method="post")
+        ret_val, response = self._make_rest_call(
+            "/tasks", action_result, params=None, headers=None, data=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -209,7 +245,9 @@ class RidgebotConnector(BaseConnector):
         data = {"task_id": task_id}
 
         # make rest call
-        ret_val, response = self._make_rest_call("/tasks/stop", action_result, params=None, headers=None, data=data, method="post")
+        ret_val, response = self._make_rest_call(
+            "/tasks/stop", action_result, params=None, headers=None, data=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -236,7 +274,9 @@ class RidgebotConnector(BaseConnector):
         task_id = param["task_id"]
 
         # make rest call
-        ret_val, response = self._make_rest_call("/tasks/info?task_id=" + task_id, action_result, params=None, headers=None, data=None)
+        ret_val, response = self._make_rest_call(
+            "/tasks/info?task_id=" + task_id, action_result, params=None, headers=None, data=None
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -278,7 +318,9 @@ class RidgebotConnector(BaseConnector):
 
         # Access action parameters passed in the 'param' dictionary
 
-        ret_val, response = self._make_rest_call("/tasks/info", action_result, params=None, headers=None, data=None)
+        ret_val, response = self._make_rest_call(
+            "/tasks/info", action_result, params=None, headers=None, data=None
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -306,7 +348,13 @@ class RidgebotConnector(BaseConnector):
         task_id = param["task_id"]
 
         # make rest call
-        ret_val, response = self._make_rest_call("/tasks/statistics?task_id=" + task_id, action_result, params=None, headers=None, data=None)
+        ret_val, response = self._make_rest_call(
+            "/tasks/statistics?task_id=" + task_id,
+            action_result,
+            params=None,
+            headers=None,
+            data=None,
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -315,7 +363,9 @@ class RidgebotConnector(BaseConnector):
         # Add the response into the data section
         action_result.add_data(response)
         # Add a dictionary that is made up of the most important values from data into the summary
-        action_result.update_summary({"safety_index": response["data"]["security_module"]["safety_index"]})
+        action_result.update_summary(
+            {"safety_index": response["data"]["security_module"]["safety_index"]}
+        )
 
         # Return success, no need to set the message, only the status
         # BaseConnector will create a textual message based off of the summary dictionary
@@ -335,9 +385,17 @@ class RidgebotConnector(BaseConnector):
         template = 0 if type == "pdf" else 3
 
         report_name = param["report_name"]
-        data = {"custom_log": 0, "language": 1, "task_id": task_id, "type": report_type, "template": template}
+        data = {
+            "custom_log": 0,
+            "language": 1,
+            "task_id": task_id,
+            "type": report_type,
+            "template": template,
+        }
         # Generate and download a CSV report from the task just created
-        ret_val, response = self._make_rest_call("/report/generate", action_result, params=None, headers=None, data=data, method="post")
+        ret_val, response = self._make_rest_call(
+            "/report/generate", action_result, params=None, headers=None, data=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -349,7 +407,13 @@ class RidgebotConnector(BaseConnector):
         report_id = response["data"]["report_id"]
         data = {"ids": [int(report_id)], "password": ""}
         ret_val, response = self._make_rest_call(
-            "/report/download", action_result, params=None, headers=None, data=data, method="post", stream=True
+            "/report/download",
+            action_result,
+            params=None,
+            headers=None,
+            data=data,
+            method="post",
+            stream=True,
         )
 
         if phantom.is_fail(ret_val):
@@ -381,7 +445,9 @@ class RidgebotConnector(BaseConnector):
                     file_obj.write(chunk)
         except Exception as e:
             print(e)
-            return action_result.set_status(phantom.APP_ERROR, "Error while writing to temporary file"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error while writing to temporary file"
+            ), None
 
         # Adding file to vault
         vault_ret_dict = Vault.add_attachment(file_path, self.get_container_id())
@@ -391,7 +457,9 @@ class RidgebotConnector(BaseConnector):
             os.rmdir(temp_dir)
         except Exception as e:
             print(e)
-            return action_result.set_status(phantom.APP_ERROR, "Unable to remove temporary directory"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Unable to remove temporary directory"
+            ), None
 
         if vault_ret_dict["succeeded"]:
             self.send_progress("Generate Report Successfully")
