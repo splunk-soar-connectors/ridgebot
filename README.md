@@ -1,7 +1,7 @@
 # RidgeBot
 
 Publisher: RidgeSecurity <br>
-Connector Version: 1.0.3 <br>
+Connector Version: 1.1.0 <br>
 Product Vendor: RidgeSecurity <br>
 Product Name: RidgeBot <br>
 Minimum Product Version: 7.0.0
