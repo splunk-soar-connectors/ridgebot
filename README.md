@@ -4,7 +4,7 @@ Publisher: RidgeSecurity <br>
 Connector Version: 1.0.3 <br>
 Product Vendor: RidgeSecurity <br>
 Product Name: RidgeBot <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 Support RidgeBot Task Creation and Result Retrieval
 
