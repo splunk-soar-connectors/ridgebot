@@ -1,4 +1,4 @@
-# File: ridgebot_consts.py
+# This source file is ridgebot_consts.py.
 #
 # Copyright (c) RidgeSecurity, 2022-2026
 

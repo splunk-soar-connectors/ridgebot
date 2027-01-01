@@ -1,4 +1,4 @@
-# File: ridgebot_connector.py
+# This source file is ridgebot_connector.py.
 #
 # Copyright (c) RidgeSecurity, 2022-2026
 
